@@ -8,6 +8,8 @@ private let appDisplayVersion = {
     let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
     return "v\(version) (\(build))"
 }()
+private let killPortsShortcutDisplay = "⇧⌥P"
+private let killPortsShortcutTooltip = "全局快捷键：\(killPortsShortcutDisplay)（打开/唤醒窗口并切到 Kill Ports）"
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -285,7 +287,9 @@ final class UnlockWindowController: NSWindowController, NSTableViewDataSource, N
 
         tabView.translatesAutoresizingMaskIntoConstraints = false
         tabView.addTabViewItem(NSTabViewItem(identifier: "files", label: "Unlock Files", view: buildFileUnlockTab()))
-        tabView.addTabViewItem(NSTabViewItem(identifier: "ports", label: "Kill Ports", view: buildKillPortsTab()))
+        let portsTab = NSTabViewItem(identifier: "ports", label: "Kill Ports", view: buildKillPortsTab())
+        portsTab.toolTip = killPortsShortcutTooltip
+        tabView.addTabViewItem(portsTab)
 
         root.addSubview(sharedToolbar)
         root.addSubview(tabView)
@@ -367,6 +371,7 @@ final class UnlockWindowController: NSWindowController, NSTableViewDataSource, N
         portInputField.placeholderString = "3000 或 3000,5000-5010"
         portInputField.target = self
         portInputField.action = #selector(scanPortsFromInput)
+        portInputField.toolTip = "输入端口并回车扫描。\n\(killPortsShortcutTooltip)"
         (portInputField.cell as? NSTextFieldCell)?.sendsActionOnEndEditing = false
         portInputField.delegate = self
         portInputField.translatesAutoresizingMaskIntoConstraints = false
